@@ -8,14 +8,15 @@ A responsive movie discovery app built with **React**. Browse trending movies, s
 
 ## Features
 
-- **Trending banner:** rotating hero slider with the most popular movies
-- **Search:** find any movie by title from the navbar
-- **Genre browsing:** Action, Comedy, Drama, Horror and more, loaded from the API
-- **Movie details:** poster, tagline, runtime, rating, genres, overview and a backdrop image
-- **Cast:** scrollable top cast section, with a page for every actor showing their biography and filmography sorted by popularity
-- **Favorites:** save movies and keep them after closing the browser (stored in `localStorage`)
-- **Loading, error and empty states** on every page
-- **Fully responsive**, from mobile to desktop
+- **Hero carousel:** trending movies that auto-advance, with an "Up next" list and keyboard arrows
+- **Movie rows:** Popular (today / this week), Top 10, Top rated and Coming soon, with scroll arrows and loading skeletons
+- **Search:** full-screen overlay with debounced results
+- **Genre browsing** and "See all" pages with numbered pagination
+- **Movie details:** trailer modal, cast and related movies
+- **Actor pages:** biography and filmography
+- **Favorites:** saved in `localStorage`
+- **Error handling:** retry on failed requests and a 404 page
+- **Responsive** layout for mobile and desktop
 
 ## Screenshots
 
@@ -41,7 +42,7 @@ A responsive movie discovery app built with **React**. Browse trending movies, s
 - Fetching data from a REST API and handling loading and error states
 - Dynamic routes (`/movie/:id`, `/genre/:id`, `/person/:id`) and URL search params
 - Building a custom hook (`useFavorites`) that syncs state with `localStorage`
-- Reusable components (`MovieCard`, `Navbar`, icons) and lifting logic up
+- Reusable components (`MovieCard`, `MovieRow`, `PagedMovies`, `ErrorState`)
 - Closing menus on outside click and keyboard (`Escape`) events
 - Responsive layouts and keeping API keys out of the repository with environment variables
 
@@ -80,9 +81,11 @@ Open the local URL shown in the terminal (usually `http://localhost:5173`).
 
 ```
 src/
-├── components/   Navbar, MovieCard, icons, Footer
-├── hooks/        useFavorites
-├── pages/        Home, MovieDetails, GenrePage, PersonPage, Favorites
+├── components/   Navbar, Hero, MovieRow, MovieCard, ...
+├── hooks/        useFavorites, useRelated
+├── pages/        Home, MovieDetails, GenrePage, SeeAll, PersonPage, Favorites, NotFound
+├── styles/       navbar, home, details
+├── utils.js      shared helpers
 ├── App.jsx       routes
 └── main.jsx      entry point
 ```
