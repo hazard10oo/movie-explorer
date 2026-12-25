@@ -560,3 +560,34 @@
     z-index: 1;
   }
 }
+
+@media (max-width: 767px) {
+  .hero2 {
+    isolation: isolate;
+  }
+
+  .hero2::before {
+    z-index: -1;
+  }
+
+  .hero2-text {
+    position: static;
+  }
+
+  /* TRENDING NOW: top left */
+  .hero2 .meta {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+  }
+
+  /* hide rating and year */
+  .hero2 .meta span:not(.badge) {
+    display: none;
+  }
+
+  /* hide the Favorites button */
+  .hero2 .actions button {
+    display: none;
+  }
+}
