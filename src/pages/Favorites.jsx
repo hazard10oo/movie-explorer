@@ -11,8 +11,9 @@ function Favorites() {
 
       {favorites.length === 0 ? (
         <div className="empty-state">
+          <span className="icon">♡</span>
           <p>You haven't added any favorites yet.</p>
-          <Link to="/" className="hero-btn">
+          <Link to="/" className="btn primary">
             Browse movies
           </Link>
         </div>

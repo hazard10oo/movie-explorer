@@ -1,32 +1,28 @@
 import { Link } from "react-router-dom";
 import HeartIcon from "./HeartIcon";
+import "../styles/home.css";
 
 function MovieCard({ movie, isFavorite, onToggle }) {
   return (
-    <div className="movie-card">
+    <div className="poster">
       <Link to={`/movie/${movie.id}`}>
-        {movie.poster_path ? (
+        {movie.poster_path && (
           <img
             src={`https://image.tmdb.org/t/p/w342${movie.poster_path}`}
             alt={movie.title}
             loading="lazy"
           />
-        ) : (
-          <div className="no-poster">No poster</div>
         )}
-        <div className="card-overlay">
-          <h3>{movie.title}</h3>
-        </div>
+        <h3>{movie.title}</h3>
       </Link>
-
-      <span className="rating-badge">
-        <span className="star">★</span>{" "}
-        {movie.vote_average ? movie.vote_average.toFixed(1) : "N/A"}
+      <span className="pill-rating">
+        <b>★</b> {movie.vote_average ? movie.vote_average.toFixed(1) : "N/A"}
       </span>
-
       <button
-        className={`fav-btn-card ${isFavorite ? "active" : ""}`}
+        type="button"
+        className={`heart ${isFavorite ? "on" : ""}`}
         aria-label="Toggle favorite"
+        aria-pressed={isFavorite}
         onClick={() => onToggle(movie)}
       >
         <HeartIcon filled={isFavorite} />

@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import useFavorites from "../hooks/useFavorites";
 import MovieCard from "../components/MovieCard";
+import ErrorState from "../components/ErrorState";
 
 const API_KEY = import.meta.env.VITE_TMDB_KEY;
 
@@ -32,7 +33,7 @@ function PersonContent({ id }) {
   }, [id]);
 
   if (loading) return <p>Loading...</p>;
-  if (error) return <p>{error}</p>;
+  if (error) return <ErrorState message={error} />;
 
   const movies = (person.movie_credits?.cast || [])
     .filter((m) => m.poster_path)

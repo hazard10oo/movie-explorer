@@ -1,28 +1,21 @@
 import { useState, useEffect, useRef } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import SearchIcon from "./SearchIcon";
 import HeartIcon from "./HeartIcon";
+import SearchOverlay from "./SearchOverlay";
+import "../styles/navbar.css";
 
 const API_KEY = import.meta.env.VITE_TMDB_KEY;
 const FEATURED = ["Action", "Comedy", "Drama", "Horror"];
 
 function Navbar() {
   const [genres, setGenres] = useState([]);
-  const [open, setOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [text, setText] = useState("");
-  const navigate = useNavigate();
-  const dropdownRef = useRef(null);
-  const searchRef = useRef(null);
-
-  function handleSearch(e) {
-    e.preventDefault();
-    const q = text.trim();
-    if (!q) return;
-    navigate(`/?q=${encodeURIComponent(q)}`);
-    setSearchOpen(false);
-    setText("");
-  }
+  const headerRef = useRef(null);
+  const moreRef = useRef(null);
+  const { pathname } = useLocation();
 
   useEffect(() => {
     fetch(`https://api.themoviedb.org/3/genre/movie/list?api_key=${API_KEY}`)
@@ -30,28 +23,20 @@ function Navbar() {
         if (!res.ok) throw new Error("Failed to load genres");
         return res.json();
       })
-      .then((data) => {
-        setGenres(data.genres);
-      })
-      .catch(() => {
-        setGenres([]);
-      });
+      .then((data) => setGenres(data.genres))
+      .catch(() => setGenres([]));
   }, []);
 
   useEffect(() => {
     function handleOutside(e) {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
-        setOpen(false);
-      }
-      if (searchRef.current && !searchRef.current.contains(e.target)) {
-        setSearchOpen(false);
-      }
+      if (!moreRef.current?.contains(e.target)) setMoreOpen(false);
+      if (!headerRef.current?.contains(e.target)) setMenuOpen(false);
     }
 
     function handleEscape(e) {
       if (e.key === "Escape") {
-        setOpen(false);
-        setSearchOpen(false);
+        setMoreOpen(false);
+        setMenuOpen(false);
       }
     }
 
@@ -67,15 +52,32 @@ function Navbar() {
   const featured = FEATURED.map((name) =>
     genres.find((g) => g.name === name),
   ).filter(Boolean);
+  const others = genres.filter((g) => !FEATURED.includes(g.name));
+  const moreActive = others.some((g) => pathname === `/genre/${g.id}`);
+
+  function closeMenus() {
+    setMoreOpen(false);
+    setMenuOpen(false);
+  }
 
   return (
-    <header className="navbar">
-      <Link to="/" className="navbar-logo">
+    <header className="navbar" ref={headerRef}>
+      <button
+        type="button"
+        className="icon-btn menu-btn"
+        aria-label="Menu"
+        aria-expanded={menuOpen}
+        onClick={() => setMenuOpen(!menuOpen)}
+      >
+        ☰
+      </button>
+
+      <Link to="/" className="navbar-logo" onClick={closeMenus}>
         Movie<span>Explorer</span>
       </Link>
 
       <nav className="navbar-links">
-        <NavLink to="/" end>
+        <NavLink to="/" end className="nav-link">
           Home
         </NavLink>
 
@@ -83,75 +85,79 @@ function Navbar() {
           <NavLink
             key={genre.id}
             to={`/genre/${genre.id}`}
-            className="genre-link"
+            className="nav-link"
           >
             {genre.name}
           </NavLink>
         ))}
 
-        <div className="dropdown" ref={dropdownRef}>
+        <div className="more" ref={moreRef}>
           <button
-            className="dropdown-btn"
-            onClick={() => {
-              setOpen(!open);
-              setSearchOpen(false);
-            }}
+            type="button"
+            className={`nav-link ${moreActive ? "active" : ""}`}
+            aria-expanded={moreOpen}
+            onClick={() => setMoreOpen(!moreOpen)}
           >
-            More ▾
+            More
           </button>
 
-          {open && (
-            <div className="dropdown-menu">
-              {genres.map((genre) => (
-                <Link
+          {moreOpen && (
+            <div className="more-menu">
+              {others.map((genre) => (
+                <NavLink
                   key={genre.id}
                   to={`/genre/${genre.id}`}
-                  className={
-                    FEATURED.includes(genre.name) ? "featured-in-menu" : ""
-                  }
-                  onClick={() => setOpen(false)}
+                  onClick={closeMenus}
                 >
                   {genre.name}
-                </Link>
+                </NavLink>
               ))}
             </div>
           )}
         </div>
       </nav>
 
-      <div className="navbar-right">
+      <div className="navbar-actions">
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label="Search"
+          onClick={() => {
+            closeMenus();
+            setSearchOpen(true);
+          }}
+        >
+          <SearchIcon />
+        </button>
+
         <NavLink
           to="/favorites"
-          className="navbar-search-btn"
+          className="icon-btn"
           aria-label="Favorites"
+          onClick={closeMenus}
         >
           <HeartIcon />
         </NavLink>
-
-        <div className="navbar-search" ref={searchRef}>
-          {searchOpen && (
-            <form onSubmit={handleSearch}>
-              <input
-                autoFocus
-                type="text"
-                placeholder="Search movies..."
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-              />
-            </form>
-          )}
-          <button
-            className="navbar-search-btn"
-            aria-label="Search"
-            onClick={() => {
-              setSearchOpen(!searchOpen);
-              setOpen(false);
-            }}
-          >
-            <SearchIcon />
-          </button>
-        </div>
       </div>
+
+      {menuOpen && (
+        <nav className="mobile-menu">
+          <NavLink to="/" end onClick={closeMenus}>
+            Home
+          </NavLink>
+          {genres.map((genre) => (
+            <NavLink
+              key={genre.id}
+              to={`/genre/${genre.id}`}
+              onClick={closeMenus}
+            >
+              {genre.name}
+            </NavLink>
+          ))}
+        </nav>
+      )}
+
+      {searchOpen && <SearchOverlay onClose={() => setSearchOpen(false)} />}
     </header>
   );
 }

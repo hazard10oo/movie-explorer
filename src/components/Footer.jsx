@@ -1,18 +1,15 @@
+import "../styles/home.css";
+
 function Footer() {
   return (
-    <footer className="footer">
+    <footer className="footer2">
       <p>
-        Movie data provided by{" "}
-        <a href="https://www.themoviedb.org" target="_blank" rel="noreferrer">
-          TMDB
-        </a>
-        . This product uses the TMDB API but is not endorsed or certified by
-        TMDB.
-      </p>
-      <p>
+        Movie data provided by TMDB. This product uses the TMDB API but is not
+        endorsed or certified by TMDB.
+        <br />
         Built by Mohamed ·{" "}
         <a
-          href="https://github.com/hazard10oo/movie-explorer"
+          href="https://github.com/hazard10oo"
           target="_blank"
           rel="noreferrer"
         >
